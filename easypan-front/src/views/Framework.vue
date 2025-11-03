@@ -1,5 +1,5 @@
 <template>
-  <div class="framework">
+  <div class="framework" @dragenter="handleDragEnter" @dragover="handleDragOver" @drop="handleDrop" @dragleave="handleDragLeave">
     <div class="header">
       <div class="logo">
         <span class="iconfont icon-pan"></span>
@@ -160,6 +160,9 @@ const userInfo = ref(proxy.VueCookies.get("userInfo"));
 //显示上传窗口
 const showUploader = ref(false);
 
+// 拖拽提示层
+const showDragTip = ref(false);
+
 //添加文件
 const uploaderRef = ref();
 const addFile = (data) => {
@@ -175,6 +178,57 @@ const uploadCallbackHandler = () => {
     routerViewRef.value.reload();
     getUseSpace();
   });
+};
+
+// 拖拽上传功能
+const handleDragEnter = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  showDragTip.value = true;
+};
+
+const handleDragOver = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  // 添加拖拽样式
+  e.target.classList.add('drag-over');
+};
+
+const handleDragLeave = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  // 移除拖拽样式
+  e.target.classList.remove('drag-over');
+  // 延迟隐藏提示层，防止在元素间移动时闪烁
+  setTimeout(() => {
+    if (!document.querySelector('.drag-over')) {
+      showDragTip.value = false;
+    }
+  }, 100);
+};
+
+const handleDrop = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  // 移除拖拽样式
+  e.target.classList.remove('drag-over');
+  
+  // 获取拖拽的文件
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    // 获取当前路径中的filePid
+    const pathParts = route.path.split('/');
+    const filePid = pathParts[pathParts.length - 1] || '0';
+    
+    // 遍历所有文件并添加到上传队列
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      // 为文件生成唯一ID
+      file.uid = Date.now() + i;
+      // 添加文件到上传组件
+      addFile({ file, filePid });
+    }
+  }
 };
 
 const menus = [
@@ -347,6 +401,55 @@ const logout = () => {
 </script>
 
 <style lang="scss" scoped>
+.framework {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 拖拽样式 */
+.drag-over {
+  border: 2px dashed #409eff;
+  border-radius: 4px;
+}
+
+/* 拖拽提示层 */
+.drag-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.drag-tip-content {
+  background-color: white;
+  padding: 40px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.drag-tip-content .icon-upload {
+  font-size: 64px;
+  color: #409eff;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.drag-tip-content p {
+  font-size: 20px;
+  color: #333;
+  margin: 0;
+}
+
 .header {
   box-shadow: 0 3px 10px 0 rgb(0 0 0 / 6%);
   height: 56px;
