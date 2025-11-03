@@ -8,7 +8,7 @@
         :rules="rules"
         ref="formDataRef"
       >
-        <div class="login-title">Small云盘</div>
+        <div class="login-title">EasyPan</div>
         <!--input输入-->
         <el-form-item prop="email">
           <el-input
@@ -487,13 +487,15 @@ const closeDialog = () => {
     margin-top: calc((100vh - 500px) / 2);
     .login-register {
       padding: 25px;
-      background: #fff;
+      background: var(--background-color);
       border-radius: 5px;
+      border: 1px solid var(--border-color);
       .login-title {
         text-align: center;
         font-size: 18px;
         font-weight: bold;
         margin-bottom: 20px;
+        color: var(--primary-color);
       }
       .send-emali-panel {
         display: flex;
