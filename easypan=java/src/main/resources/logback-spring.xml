@@ -32,7 +32,8 @@
 
     <root level="${log.root.level}">
         <appender-ref ref="stdot"/>
-        <appender-ref ref="file"/>
+        <!-- 临时注释掉文件日志 -->
+        <!-- <appender-ref ref="file"/> -->
     </root>
 
 </configuration>

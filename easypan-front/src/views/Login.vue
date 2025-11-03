@@ -8,7 +8,7 @@
         :rules="rules"
         ref="formDataRef"
       >
-        <div class="login-title">Small云盘</div>
+        <div class="login-title">EasyPan云盘</div>
         <!--input输入-->
         <el-form-item prop="email">
           <el-input
