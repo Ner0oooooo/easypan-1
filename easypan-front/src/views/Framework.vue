@@ -3,7 +3,7 @@
     <div class="header">
       <div class="logo">
         <span class="iconfont icon-pan"></span>
-        <span class="name">Small云盘</span>
+        <span class="name">EasyPan云盘</span>
       </div>
       <div class="right-panel">
         <el-popover
@@ -45,6 +45,27 @@
               </el-dropdown-item>
               <el-dropdown-item @click="updatePassword" class="message-item">
                 修改密码
+              </el-dropdown-item>
+              <el-dropdown-item divided>
+                <template #default>
+                  <div class="theme-switcher">
+                    <span>主题:</span>
+                    <el-select
+                      v-model="currentTheme"
+                      placeholder="选择主题"
+                      size="small"
+                      class="theme-select"
+                      @change="selectTheme"
+                    >
+                      <el-option
+                        v-for="item in themeOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </div>
+                </template>
               </el-dropdown-item>
               <el-dropdown-item @click="logout" class="message-item">
                 退出
@@ -145,9 +166,22 @@ import {
   computed,
 } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { currentTheme, switchTheme, themes } from '@/themes'
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
+
+// 主题相关
+const themeOptions = ref([
+  { label: '默认主题', value: 'default' },
+  { label: '暗黑主题', value: 'dark' },
+  { label: '蓝色主题', value: 'blue' },
+  { label: '绿色主题', value: 'green' }
+])
+
+const selectTheme = (themeName) => {
+  switchTheme(themeName)
+}
 
 const api = {
   getUseSpace: "/getUseSpace",
@@ -363,13 +397,22 @@ const logout = () => {
     align-items: center;
     .icon-pan {
       font-size: 40px;
-      color: #1296db;
+      color: var(--primary-color);
     }
     .name {
       font-weight: bold;
       margin-left: 5px;
       font-size: 25px;
-      color: #05a1f5;
+      color: var(--primary-color);
+    }
+  }
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    .theme-select {
+      margin-left: 5px;
+      width: 100px;
     }
   }
   .right-panel {
