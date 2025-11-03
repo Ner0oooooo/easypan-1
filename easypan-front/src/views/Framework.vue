@@ -3,7 +3,7 @@
     <div class="header">
       <div class="logo">
         <span class="iconfont icon-pan"></span>
-        <span class="name">Small云盘</span>
+        <span class="name">EasyPan</span>
       </div>
       <div class="right-panel">
         <el-popover
@@ -45,6 +45,27 @@
               </el-dropdown-item>
               <el-dropdown-item @click="updatePassword" class="message-item">
                 修改密码
+              </el-dropdown-item>
+              <el-dropdown-item divided>
+                <template #default>
+                  <div class="theme-switcher">
+                    <span>主题:</span>
+                    <el-select
+                      v-model="currentTheme"
+                      placeholder="选择主题"
+                      size="small"
+                      class="theme-select"
+                      @change="selectTheme"
+                    >
+                      <el-option
+                        v-for="item in themeOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </div>
+                </template>
               </el-dropdown-item>
               <el-dropdown-item @click="logout" class="message-item">
                 退出
@@ -145,9 +166,22 @@ import {
   computed,
 } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { themes, currentTheme, switchTheme } from '@/themes'
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
+
+// 主题切换
+const showThemeSwitcher = ref(false)
+const themeOptions = Object.keys(themes).map(key => ({
+  value: key,
+  label: key.charAt(0).toUpperCase() + key.slice(1)
+}))
+
+const selectTheme = (theme) => {
+  switchTheme(theme)
+  showThemeSwitcher.value = false
+}
 
 const api = {
   getUseSpace: "/getUseSpace",
@@ -460,19 +494,21 @@ const logout = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background-color: var(--background-color);
+  color: var(--text-primary);
 
   .logo {
     display: flex;
     align-items: center;
     .icon-pan {
       font-size: 40px;
-      color: #1296db;
+      color: var(--primary-color);
     }
     .name {
       font-weight: bold;
       margin-left: 5px;
       font-size: 25px;
-      color: #05a1f5;
+      color: var(--primary-color);
     }
   }
   .right-panel {
@@ -480,6 +516,7 @@ const logout = () => {
     align-items: center;
     .icon-transfer {
       cursor: pointer;
+      color: var(--text-primary);
     }
     .user-info {
       margin-right: 10px;
@@ -490,109 +527,150 @@ const logout = () => {
         margin: 0px 5px 0px 15px;
       }
       .nick-name {
-        color: #05a1f5;
+        color: var(--primary-color);
       }
+    }
+  }
+}
+  
+  .theme-switcher {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    
+    .theme-select {
+      margin-left: 10px;
+      width: 100px;
     }
   }
 }
 .body {
   display: flex;
+  height: calc(100vh - 56px);
+  background-color: var(--background-color);
+  
   .left-sider {
-    border-right: 1px solid #f1f2f4;
+    border-right: 1px solid var(--border-color);
     display: flex;
+    background-color: var(--sidebar-color);
+    
     .menu-list {
-      height: calc(100vh - 56px);
+      height: 100%;
       width: 80px;
       box-shadow: 0 3px 10px 0 rgb(0 0 0 / 6%);
-      border-right: 1px solid #f1f2f4;
+      border-right: 1px solid var(--border-color);
+      background-color: var(--sidebar-color);
+      
       .menu-item {
         text-align: center;
         font-size: 14px;
         font-weight: bold;
         padding: 20px 0px;
         cursor: pointer;
+        color: var(--menu-text-color);
         &:hover {
-          background: #f3f3f3;
+          background: rgba(255, 255, 255, 0.1);
         }
         .iconfont {
           font-weight: normal;
           font-size: 28px;
+          display: block;
+          margin-bottom: 5px;
         }
       }
       .active {
+        background: var(--menu-active-background-color);
+        color: var(--menu-active-text-color);
+        
         .iconfont {
-          color: #06a7ff;
+          color: var(--menu-active-text-color);
         }
         .text {
-          color: #06a7ff;
+          color: var(--menu-active-text-color);
         }
       }
     }
+    
     .menu-sub-list {
       width: 200px;
       padding: 20px 10px 0px;
       position: relative;
+      background-color: var(--sidebar-color);
+      color: var(--menu-text-color);
+      
       .menu-item-sub {
-        text-align: center;
+        text-align: left;
         line-height: 40px;
         border-radius: 5px;
         cursor: pointer;
+        padding: 0 15px;
         &:hover {
-          background: #f3f3f3;
+          background: rgba(255, 255, 255, 0.1);
         }
         .iconfont {
           font-size: 14px;
-          margin-right: 20px;
+          margin-right: 10px;
         }
         .text {
           font-size: 13px;
         }
       }
       .active {
-        background: #eef9fe;
+        background: var(--menu-active-background-color);
+        color: var(--menu-active-text-color);
+        
         .iconfont {
-          color: #05a1f5;
+          color: var(--menu-active-text-color);
         }
         .text {
-          color: #05a1f5;
+          color: var(--menu-active-text-color);
         }
       }
 
       .tips {
         margin-top: 10px;
-        color: #888888;
+        color: var(--text-placeholder);
         font-size: 13px;
+        padding: 0 15px;
       }
 
       .space-info {
         position: absolute;
         bottom: 10px;
         width: 100%;
-        padding: 0px 5px;
+        padding: 0px 15px;
+        
         .percent {
           padding-right: 10px;
         }
+        
         .space-use {
           margin-top: 5px;
-          color: #7e7e7e;
+          color: var(--text-placeholder);
           display: flex;
-          justify-content: space-around;
+          justify-content: space-between;
+          
           .use {
             flex: 1;
           }
+          
           .iconfont {
             cursor: pointer;
             margin-right: 20px;
-            color: #05a1f5;
+            color: var(--primary-color);
           }
         }
       }
     }
   }
+  
   .body-content {
     flex: 1;
     width: 0;
-    padding-left: 20px;
+    padding: 20px;
+    overflow-y: auto;
+    background-color: var(--background-color);
+    color: var(--text-primary);
   }
 }
 </style>

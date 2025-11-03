@@ -12,6 +12,11 @@ import 'element-plus/dist/index.css'
 import '@/assets/icon/iconfont.css'
 import '@/assets/base.scss'
 
+// 引入主题管理
+import { initTheme } from '@/themes'
+// 初始化主题
+initTheme()
+
 //引入代码高亮
 import HljsVuePlugin from '@highlightjs/vue-plugin'
 import "highlight.js/styles/atom-one-light.css";
