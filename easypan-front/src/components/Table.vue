@@ -10,6 +10,8 @@
       highlight-current-row
       @row-click="handleRowClick"
       @selection-change="handleSelectionChange"
+      @header-click="handleHeaderClick"
+      @row-contextmenu="handleContextMenu"
     >
       <!--selection选择框-->
       <el-table-column
@@ -75,11 +77,24 @@
       ></el-pagination>
     </div>
   </div>
+<!-- 右键菜单 -->
+<div
+  v-if="contextMenuVisible"
+  class="context-menu"
+  :style="{
+    left: contextMenuPosition.x + 'px',
+    top: contextMenuPosition.y + 'px',
+    position: 'fixed',
+    zIndex: 10000
+  }"
+>
+  <slot name="contextMenu" :row="currentRow"></slot>
+</div>
 </template>
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 
-const emit = defineEmits(["rowSelected", "rowClick"]);
+const emit = defineEmits(["rowSelected", "rowClick", "sortChange", "contextMenu"]);
 const props = defineProps({
   dataSource: Object,
   showPagination: {
@@ -141,11 +156,64 @@ const setCurrentRow = (rowKey, rowValue) => {
   dataTable.value.setCurrentRow(row);
 };
 //将子组件暴露出去，否则父组件无法调用
-defineExpose({ setCurrentRow, clearSelection });
+defineExpose({ setCurrentRow, clearSelection, getContextMenuInfo, closeContextMenuManually });
 
 //行点击
 const handleRowClick = (row) => {
   emit("rowClick", row);
+};
+
+//表头点击排序
+const handleHeaderClick = (column) => {
+  if (column.property) {
+    emit("sortChange", column.property);
+  }
+};
+
+//右键菜单
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+const currentRow = ref(null);
+
+const handleContextMenu = (row, event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  
+  currentRow.value = row;
+  contextMenuPosition.value = {
+    x: event.clientX,
+    y: event.clientY
+  };
+  contextMenuVisible.value = true;
+  
+  // 点击页面其他地方关闭右键菜单
+  document.addEventListener('click', closeContextMenu);
+  document.addEventListener('contextmenu', closeContextMenu);
+};
+
+const closeContextMenu = () => {
+  contextMenuVisible.value = false;
+  document.removeEventListener('click', closeContextMenu);
+  document.removeEventListener('contextmenu', closeContextMenu);
+};
+
+// 组件卸载时移除事件监听
+onUnmounted(() => {
+  document.removeEventListener('click', closeContextMenu);
+  document.removeEventListener('contextmenu', closeContextMenu);
+});
+
+// 暴露右键菜单相关方法
+const getContextMenuInfo = () => {
+  return {
+    visible: contextMenuVisible.value,
+    position: contextMenuPosition.value,
+    row: currentRow.value
+  };
+};
+
+const closeContextMenuManually = () => {
+  closeContextMenu();
 };
 
 //多选
@@ -176,5 +244,25 @@ const handlePageNoChange = (pageNo) => {
 
 :deep .el-table__cell {
   padding: 4px 0px;
+}
+
+.context-menu {
+  background-color: white;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 4px 0;
+  min-width: 120px;
+}
+
+.context-menu-item {
+  padding: 6px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
 }
 </style>

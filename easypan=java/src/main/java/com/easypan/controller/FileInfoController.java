@@ -41,17 +41,46 @@ public class FileInfoController extends CommonFileController {
 
     @PostMapping("/loadDataList")
     @GlobalInterceptor
-    public ResponseVO loadDataList(HttpSession session, FileInfoQuery query, String category) {
+    public ResponseVO loadDataList(HttpSession session, FileInfoQuery query, String category, String sortBy, String sortOrder) {
         FileCategoryEnums categoryEnum = FileCategoryEnums.getByCode(category);
         if (categoryEnum != null) {
             query.setFileCategory(categoryEnum.getCategory());
         }
         query.setUserId(getUserInfoFromSession(session).getUserId());
-        // 排序规则：先展示文件夹，然后按照修改时间排序
-        query.setOrderBy(Constants.ORDER_RULE);
+        
+        // 构建排序规则
+        StringBuilder orderByBuilder = new StringBuilder(Constants.ORDER_RULE);
+        
+        // 如果传递了排序参数，则添加到排序规则中
+         if (!StringTools.isEmpty(sortBy)) {
+            // 映射前端字段到数据库字段
+            String dbField = sortBy;
+            if ("fileName".equals(sortBy)) {
+                dbField = "file_name";
+            } else if ("lastUpdateTime".equals(sortBy)) {
+                dbField = "last_update_time";
+            } else if ("fileSize".equals(sortBy)) {
+                dbField = "file_size";
+            } else if ("fileType".equals(sortBy)) {
+                dbField = "file_type";
+            }
+            
+            // 添加排序方向
+            String order = "asc";
+            if ("desc".equals(sortOrder)) {
+                order = "desc";
+            }
+            
+            // 添加到排序规则中
+            orderByBuilder.append(", ").append(dbField).append(" ").append(order);
+        }
+        
+        query.setOrderBy(orderByBuilder.toString());
         query.setDelFlag(FileDelFlagEnums.USING.getFlag());
+        
         // 调用service方法得到分页对象，其中List<FileInfo>
         PaginationResultVO result = fileInfoService.findListByPage(query);
+        
         // 集合元素映射为FileInfoVO再返回
         return getSuccessResponseVO(convert2PaginationVO(result, FileInfoVO.class));
     }

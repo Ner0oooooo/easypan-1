@@ -63,6 +63,7 @@
         :initFetch="false"
         :options="tableOptions"
         @rowSelected="rowSelected"
+        @sortChange="handleSortChange"
       >
         <template #fileName="{ index, row }">
           <div
@@ -138,6 +139,52 @@
             {{ proxy.Utils.sizeToStr(row.fileSize) }}</span
           >
         </template>
+      <!-- 右键菜单插槽 -->
+        <template #contextMenu="{ row }">
+          <div>
+            <div 
+              class="context-menu-item" 
+              @click="preview(row)"
+              v-if="row.status == 2"
+            >
+              <span class="iconfont icon-preview"></span> 预览
+            </div>
+            <div 
+              class="context-menu-item" 
+              @click="share(row)"
+              v-if="row.fileId && row.status == 2"
+            >
+              <span class="iconfont icon-share1"></span> 分享
+            </div>
+            <div 
+              class="context-menu-item" 
+              @click="download(row)"
+              v-if="row.folderType == 0 && row.status == 2"
+            >
+              <span class="iconfont icon-download"></span> 下载
+            </div>
+            <div 
+              class="context-menu-item" 
+              @click="delFile(row)"
+            >
+              <span class="iconfont icon-del"></span> 删除
+            </div>
+            <div 
+              class="context-menu-item" 
+              @click.stop="editFileNameByRow(row)"
+              v-if="row.status == 2"
+            >
+              <span class="iconfont icon-edit"></span> 重命名
+            </div>
+            <div 
+              class="context-menu-item" 
+              @click="moveFolder(row)"
+              v-if="row.status == 2"
+            >
+              <span class="iconfont icon-move"></span> 移动
+            </div>
+          </div>
+        </template>
       </Table>
     </div>
     <div class="no-data" v-else>
@@ -179,7 +226,7 @@
 <script setup>
 import CategoryInfo from "@/js/CategoryInfo.js";
 import FileShare from "./ShareFile.vue";
-import { ref, reactive, getCurrentInstance, nextTick, computed } from "vue";
+import { ref, reactive, getCurrentInstance, nextTick, computed, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -221,6 +268,17 @@ const columns = [
     scopedSlots: "fileName",
   },
   {
+    label: "类型",
+    prop: "fileType",
+    width: 150,
+    formatter: (row) => {
+      if (row.folderType == 1) {
+        return "文件夹";
+      }
+      return row.fileSuffix || "未知类型";
+    }
+  },
+  {
     label: "修改时间",
     prop: "lastUpdateTime",
     width: 200,
@@ -239,9 +297,31 @@ const search = () => {
 };
 //列表
 const tableData = ref({});
+//列表
 const tableOptions = {
   extHeight: 50,
   selectType: "checkbox",
+};
+
+//排序状态
+const sortInfo = ref({
+  sortBy: '',
+  sortOrder: ''
+});
+
+//处理排序
+const handleSortChange = (property) => {
+  if (sortInfo.value.sortBy === property) {
+    // 如果点击的是当前排序字段，则切换排序顺序
+    sortInfo.value.sortOrder = sortInfo.value.sortOrder === 'asc' ? 'desc' : 'asc';
+  } else {
+    // 否则，设置新的排序字段和默认排序顺序
+    sortInfo.value.sortBy = property;
+    sortInfo.value.sortOrder = 'asc';
+  }
+  
+  // 重新加载数据
+  loadDataList();
 };
 
 //多选 批量选择
@@ -264,6 +344,8 @@ const loadDataList = async () => {
     fileNameFuzzy: fileNameFuzzy.value,
     category: category.value,
     filePid: currentFolder.value.fileId,
+    sortBy: sortInfo.value.sortBy,
+    sortOrder: sortInfo.value.sortOrder
   };
   if (params.category !== "all") {
     delete params.filePid;
@@ -343,6 +425,14 @@ const editFileName = (index) => {
   nextTick(() => {
     editNameRef.value.focus();
   });
+};
+
+//通过行数据编辑文件名
+const editFileNameByRow = (row) => {
+  const index = tableData.value.list.findIndex(item => item.fileId === row.fileId);
+  if (index !== -1) {
+    editFileName(index);
+  }
 };
 
 const cancelNameEdit = (index) => {
