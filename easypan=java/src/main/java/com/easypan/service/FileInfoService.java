@@ -45,4 +45,24 @@ public interface FileInfoService {
 
     void deleteFileByUserId(String userId);
 
+    /**
+     * 切换文件收藏状态
+     */
+    void toggleFavorite(String fileId, String userId);
+
+    /**
+     * 加载最近访问文件列表
+     */
+    PaginationResultVO<FileInfo> loadRecentList(FileInfoQuery param);
+
+    /**
+     * 加载收藏文件列表
+     */
+    PaginationResultVO<FileInfo> loadFavoritesList(FileInfoQuery param);
+
+    /**
+     * 更新文件最后访问时间
+     */
+    void updateLastAccessTime(String fileId, String userId);
+
 }

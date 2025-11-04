@@ -103,4 +103,16 @@ public class FileInfo implements Serializable {
 
     private String nickName;
 
+    /**
+     * 是否收藏 0:未收藏 1:已收藏
+     */
+    private Integer isFavorite;
+
+    /**
+     * 最后访问时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date lastAccessTime;
+
 }

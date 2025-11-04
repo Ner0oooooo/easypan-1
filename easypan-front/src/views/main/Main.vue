@@ -129,6 +129,9 @@
                 <span class="iconfont icon-move" @click="moveFolder(row)"
                   >移动</span
                 >
+                <span class="iconfont icon-star" @click="toggleFavorite(row)"
+                  :class="row.isFavorite ? 'starred' : ''"></span
+                >
               </template>
             </span>
           </div>
@@ -504,8 +507,31 @@ const shareRef = ref();
 const share = (row) => {
   shareRef.value.show(row);
 };
+
+//收藏/取消收藏
+const toggleFavorite = async (row) => {
+  let result = await proxy.Request({
+    url: '/file/toggleFavorite',
+    params: {
+      fileId: row.fileId,
+      isFavorite: row.isFavorite ? 0 : 1
+    },
+  });
+  if (!result) {
+    return;
+  }
+  row.isFavorite = !row.isFavorite;
+  proxy.Message.success(row.isFavorite ? '收藏成功' : '取消收藏成功');
+};
 </script>
 
 <style lang="scss" scoped>
 @import "@/assets/file.list.scss";
+.op .icon-star {
+  color: #ccc;
+  cursor: pointer;
+}
+.op .icon-star.starred {
+  color: #ffcc00;
+}
 </style>
