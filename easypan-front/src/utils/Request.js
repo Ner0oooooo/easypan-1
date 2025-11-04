@@ -73,22 +73,9 @@ instance.interceptors.response.use(
     }
 );
 
-const request = (config) => {
-    const { url, params, dataType, showLoading = true, responseType = responseTypeJson } = config;
-    let contentType = contentTypeForm;
-    let formData = new FormData();// 创建form对象
-    for (let key in params) {
-        formData.append(key, params[key] == undefined ? "" : params[key]);
-    }
-    if (dataType != null && dataType == 'json') {
-        contentType = contentTypeJson;
-    }
-    let headers = {
-        'Content-Type': contentType,
-        'X-Requested-With': 'XMLHttpRequest',
-    }
+const request = (config) => {    const { url, params, dataType, showLoading = true, responseType = responseTypeJson } = config;    let headers = {        'X-Requested-With': 'XMLHttpRequest',    }    let data = null;    if (dataType != null && dataType == 'json') {        headers['Content-Type'] = contentTypeJson;        data = JSON.stringify(params);    } else {        // For form data and file uploads        let formData = new FormData();// 创建form对象        for (let key in params) {            formData.append(key, params[key] == undefined ? "" : params[key]);        }        data = formData;        // For file uploads, don't set Content-Type - browser will automatically set it to multipart/form-data with boundary        if (dataType != null && dataType == 'file') {            // Remove Content-Type if it was set            delete headers['Content-Type'];        } else {            // For regular form submissions            headers['Content-Type'] = contentTypeForm;        }    }
 
-    return instance.post(url, formData, {
+    return instance.post(url, data, {
         onUploadProgress: (event) => {
             if (config.uploadProgressCallback) {
                 config.uploadProgressCallback(event);
