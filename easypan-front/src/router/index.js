@@ -62,14 +62,32 @@ const router = createRouter({
           },
           component: () => import("@/views/admin/UserList.vue")
         },
-        {
-          path: '/settings/fileList',
-          name: '用户文件',
-          meta: {
-            needLogin: true,
-            menuCode: "settings"
-          },
-          component: () => import("@/views/admin/FileList.vue")
+        { 
+          path: '/settings/fileList', 
+          name: '用户文件', 
+          meta: { 
+            needLogin: true, 
+            menuCode: "settings" 
+          }, 
+          component: () => import("@/views/admin/FileList.vue") 
+        },
+        { 
+          path: '/recent', 
+          name: '最近访问', 
+          meta: { 
+            needLogin: true, 
+            menuCode: "recent" 
+          }, 
+          component: () => import("@/views/main/Recent.vue") 
+        },
+        { 
+          path: '/favorites', 
+          name: '收藏夹', 
+          meta: { 
+            needLogin: true, 
+            menuCode: "favorites" 
+          }, 
+          component: () => import("@/views/main/Favorites.vue") 
         },
       ]
     },

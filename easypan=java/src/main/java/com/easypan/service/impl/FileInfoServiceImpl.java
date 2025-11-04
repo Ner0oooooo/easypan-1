@@ -349,6 +349,45 @@ public class FileInfoServiceImpl implements FileInfoService {
         this.fileInfoMapper.deleteFileByUserId(userId);
     }
 
+    @Override
+    public void toggleFavorite(String fileId, String userId) {
+        FileInfo fileInfo = this.fileInfoMapper.selectByFileIdAndUserId(fileId, userId);
+        if (fileInfo == null) {
+            throw new BusinessException(ResponseCodeEnum.CODE_600);
+        }
+        Integer isFavorite = fileInfo.getIsFavorite() != null && fileInfo.getIsFavorite() == 1 ? 0 : 1;
+        FileInfo updateInfo = new FileInfo();
+        updateInfo.setIsFavorite(isFavorite);
+        updateInfo.setLastUpdateTime(new Date());
+        this.fileInfoMapper.updateByFileIdAndUserId(updateInfo, fileId, userId);
+    }
+
+    @Override
+    public PaginationResultVO<FileInfo> loadRecentList(FileInfoQuery param) {
+        param.setDelFlag(FileDelFlagEnums.USING.getFlag());
+        param.setOrderBy("last_access_time desc");
+        return this.findListByPage(param);
+    }
+
+    @Override
+    public PaginationResultVO<FileInfo> loadFavoritesList(FileInfoQuery param) {
+        param.setDelFlag(FileDelFlagEnums.USING.getFlag());
+        param.setIsFavorite(1);
+        param.setOrderBy("last_update_time desc");
+        return this.findListByPage(param);
+    }
+
+    @Override
+    public void updateLastAccessTime(String fileId, String userId) {
+        FileInfo fileInfo = this.fileInfoMapper.selectByFileIdAndUserId(fileId, userId);
+        if (fileInfo == null || FileDelFlagEnums.USING.getFlag() != fileInfo.getDelFlag()) {
+            throw new BusinessException(ResponseCodeEnum.CODE_600);
+        }
+        FileInfo updateInfo = new FileInfo();
+        updateInfo.setLastAccessTime(new Date());
+        this.fileInfoMapper.updateByFileIdAndUserId(updateInfo, fileId, userId);
+    }
+
     private void findAllSubFile(List<FileInfo> copyFileList, FileInfo fileInfo, String sourceUserId,
                                 String currentUserId, Date curDate, String newFilePid) {
         // 将文件添加进集合

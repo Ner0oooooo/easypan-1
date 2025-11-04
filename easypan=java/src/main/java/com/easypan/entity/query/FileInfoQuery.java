@@ -125,4 +125,18 @@ public class FileInfoQuery extends BaseParam {
 
     private Boolean queryNickName;
 
+    /**
+     * 是否收藏 0:未收藏 1:已收藏
+     */
+    private Integer isFavorite;
+
+    /**
+     * 最后访问时间
+     */
+    private String lastAccessTime;
+
+    private String lastAccessTimeStart;
+
+    private String lastAccessTimeEnd;
+
 }

@@ -224,6 +224,32 @@ const menus = [
     ],
   },
   {
+    path: "/recent",
+    icon: "history",
+    name: "最近访问",
+    menuCode: "recent",
+    allShow: true,
+    children: [
+      {
+        name: "最近访问",
+        path: "/recent",
+      },
+    ],
+  },
+  {
+    path: "/favorites",
+    icon: "star",
+    name: "收藏夹",
+    menuCode: "favorites",
+    allShow: true,
+    children: [
+      {
+        name: "我的收藏",
+        path: "/favorites",
+      },
+    ],
+  },
+  {
     path: "/myshare",
     icon: "share",
     name: "分享",
